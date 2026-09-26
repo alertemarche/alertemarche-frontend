@@ -663,12 +663,26 @@
 
     // Charger les annonces au démarrage
     document.addEventListener('DOMContentLoaded', () => {
+      // Pré-sélectionner le pays actuel (depuis le sélecteur global en haut)
+      const currentCountry = window.amCode ? window.amCode() : '';
+      const countryFilter = document.getElementById('countryFilter');
+      if (currentCountry && countryFilter) {
+        countryFilter.value = currentCountry;
+      }
+      // Charger les annonces avec ce filtre
       loadAnnonces(1);
     });
 
     // Recherche au clavier (Entrée)
     document.getElementById('searchInput').addEventListener('keypress', (e) => {
       if (e.key === 'Enter') loadAnnonces(1);
+    });
+
+    // Recharger la page si l'utilisateur change de pays via le sélecteur global
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'alertemarche_country') {
+        location.reload();
+      }
     });
   </script>
 </body>
