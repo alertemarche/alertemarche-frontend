@@ -91,59 +91,122 @@
   </section>
 
   <section class="container" style="padding-bottom:48px;">
-
-    <!-- Empty state: data collection in progress -->
     <div class="intl-grid" id="intlGrid">
       <div class="intl-soon">
-        <span class="emoji">🌍</span>
-        <h3>Coming soon — tenders are being collected</h3>
-        <p>We are currently aggregating international opportunities from development banks, UN agencies and regional bodies. This section will be populated shortly.</p>
+        <span class="emoji">⏳</span>
+        <h3>Chargement des marchés internationaux…</h3>
+        <p>Veuillez patienter pendant le chargement des opportunités.</p>
       </div>
     </div>
-
-    <!-- Static example notices (illustrative) -->
-    <h3 class="intl-examples-title">Sample opportunities</h3>
-    <div class="intl-grid">
-
-      <article class="intl-card">
-        <span class="sample-badge">Example</span>
-        <div class="tag-row">
-          <span class="intl-tag">UEMOA</span>
-          <span class="intl-tag sector">Agribusiness</span>
-          <span class="intl-tag type">Request for proposals</span>
-        </div>
-        <h4>PROMER — Rural micro-enterprise support programme (UEMOA region)</h4>
-        <div class="meta">🏛️ UEMOA Commission</div>
-        <div class="meta">📍 West Africa (multi-country)</div>
-      </article>
-
-      <article class="intl-card">
-        <span class="sample-badge">Example</span>
-        <div class="tag-row">
-          <span class="intl-tag">ARCEP Benin</span>
-          <span class="intl-tag sector">ICT &amp; Telecom</span>
-          <span class="intl-tag type">Open tender</span>
-        </div>
-        <h4>Supply and deployment of a spectrum monitoring system</h4>
-        <div class="meta">🏛️ ARCEP — Telecom Regulatory Authority of Benin</div>
-        <div class="meta">📍 Cotonou, Benin</div>
-      </article>
-
-      <article class="intl-card">
-        <span class="sample-badge">Example</span>
-        <div class="tag-row">
-          <span class="intl-tag">ATC</span>
-          <span class="intl-tag sector">Construction &amp; Civil works</span>
-          <span class="intl-tag type">Prequalification</span>
-        </div>
-        <h4>ATC Mobilité — Civil works and tower installation (Cotonou)</h4>
-        <div class="meta">🏛️ ATC Mobilité (American Tower)</div>
-        <div class="meta">📍 Cotonou, Benin</div>
-      </article>
-
+    <div id="intlPager" style="display:none;justify-content:center;align-items:center;gap:16px;margin-top:28px;">
+      <button class="btn btn-outline" id="prevPage" type="button">← Précédent</button>
+      <span id="pageInfo" style="font-weight:700;color:#0f5c35;"></span>
+      <button class="btn btn-outline" id="nextPage" type="button">Suivant →</button>
     </div>
   </section>
 
-  <script src="js/app.js?v=20261018a"></script>
+  <script src="js/app.js?v=20261018b"></script>
+  <script>
+  (function(){
+    var grid = document.getElementById('intlGrid');
+    var pager = document.getElementById('intlPager');
+    var pageInfo = document.getElementById('pageInfo');
+    var prevBtn = document.getElementById('prevPage');
+    var nextBtn = document.getElementById('nextPage');
+    var searchInput = document.getElementById('searchInput');
+    var fCountry = document.getElementById('fCountry');
+    var fSector = document.getElementById('fSector');
+    var fType = document.getElementById('fType');
+    var currentPage = 1, lastPage = 1, loading = false, searchTimer = null;
+
+    function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+
+    function fmtDate(d){
+      if(!d) return '';
+      try { return new Date(d).toLocaleDateString('fr-FR', {day:'2-digit', month:'short', year:'numeric'}); }
+      catch(_){ return esc(d); }
+    }
+
+    function showLoader(){
+      grid.innerHTML = '<div class="intl-soon"><span class="emoji">⏳</span><h3>Chargement des marchés internationaux…</h3><p>Veuillez patienter.</p></div>';
+      pager.style.display = 'none';
+    }
+
+    function showEmpty(){
+      grid.innerHTML = '<div class="intl-soon"><span class="emoji">🌍</span>'
+        + '<h3>Collecte en cours</h3>'
+        + '<p>Aucun marché international ne correspond pour le moment. Nous agrégeons les opportunités des bailleurs, agences onusiennes et organismes régionaux. Cette section se remplira progressivement.</p></div>';
+      pager.style.display = 'none';
+    }
+
+    function showError(){
+      grid.innerHTML = '<div class="intl-soon"><span class="emoji">⚠️</span>'
+        + '<h3>Impossible de charger les marchés</h3>'
+        + '<p>Une erreur est survenue. Veuillez réessayer dans un instant.</p></div>';
+      pager.style.display = 'none';
+    }
+
+    function renderCards(items){
+      grid.innerHTML = items.map(function(t){
+        var sectors = Array.isArray(t.sectors) ? t.sectors : (t.sectors ? [t.sectors] : []);
+        var sectorTag = sectors.length ? '<span class="intl-tag sector">'+esc(sectors[0])+'</span>' : '';
+        var typeTag = t.type ? '<span class="intl-tag type">'+esc(t.type)+'</span>' : '';
+        var country = t.country || t.country_name || '';
+        var org = t.organization || t.buyer || t.source || '';
+        var deadline = t.deadline ? '<div class="meta">🗓️ Échéance : '+fmtDate(t.deadline)+'</div>' : '';
+        var title = t.title || t.object || 'Marché international';
+        var href = t.id ? ('tender?id='+encodeURIComponent(t.id)) : '#';
+        return '<a class="intl-card" href="'+href+'" style="text-decoration:none;">'
+          + '<div class="tag-row">'+(country?'<span class="intl-tag">'+esc(country)+'</span>':'')+sectorTag+typeTag+'</div>'
+          + '<h4>'+esc(title)+'</h4>'
+          + (org?'<div class="meta">🏛️ '+esc(org)+'</div>':'')
+          + (country?'<div class="meta">📍 '+esc(country)+'</div>':'')
+          + deadline
+          + '</a>';
+      }).join('');
+    }
+
+    function load(page){
+      if(loading) return;
+      loading = true;
+      showLoader();
+      var params = new URLSearchParams();
+      params.set('page', page||1);
+      params.set('per_page', 20);
+      if(fCountry && fCountry.value) params.set('country', fCountry.value);
+      if(fSector && fSector.value) params.set('sector', fSector.value);
+      if(fType && fType.value) params.set('type', fType.value);
+      if(searchInput && searchInput.value.trim()) params.set('q', searchInput.value.trim());
+      var base = (window.API_BASE || '/api');
+      fetch(base + '/tenders/international?' + params.toString(), { headers: { 'Accept':'application/json' } })
+        .then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+        .then(function(res){
+          loading = false;
+          var items = res.data || res.tenders || (Array.isArray(res) ? res : []);
+          currentPage = res.current_page || page || 1;
+          lastPage = res.last_page || 1;
+          if(!items || !items.length){ showEmpty(); return; }
+          renderCards(items);
+          if(lastPage > 1){
+            pager.style.display = 'flex';
+            pageInfo.textContent = 'Page ' + currentPage + ' / ' + lastPage;
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= lastPage;
+          } else {
+            pager.style.display = 'none';
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        })
+        .catch(function(e){ loading = false; console.error(e); showError(); });
+    }
+
+    prevBtn.addEventListener('click', function(){ if(currentPage>1) load(currentPage-1); });
+    nextBtn.addEventListener('click', function(){ if(currentPage<lastPage) load(currentPage+1); });
+    [fCountry, fSector, fType].forEach(function(el){ if(el) el.addEventListener('change', function(){ load(1); }); });
+    if(searchInput) searchInput.addEventListener('input', function(){ clearTimeout(searchTimer); searchTimer = setTimeout(function(){ load(1); }, 400); });
+
+    load(1);
+  })();
+  </script>
 </body>
 </html>

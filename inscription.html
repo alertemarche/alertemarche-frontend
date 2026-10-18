@@ -14,6 +14,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=20260916b">
+  <style>
+    .interest-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; }
+    .interest-chip { display:flex; align-items:center; gap:8px; padding:11px 14px; border:1.5px solid #e2e8f0;
+      border-radius:10px; cursor:pointer; font-weight:600; font-size:.92rem; background:#fff;
+      transition:border-color .15s, background .15s; }
+    .interest-chip:hover { border-color:#1a7f4b; }
+    .interest-chip input { width:17px; height:17px; accent-color:#1a7f4b; cursor:pointer; }
+    .interest-chip:has(input:checked) { border-color:#1a7f4b; background:#f0faf4; }
+  </style>
 </head>
 <body>
 
@@ -88,6 +97,25 @@
             <div class="field"><label>Confirmer le mot de passe <span class="req">*</span></label>
               <div class="pw-field"><input type="password" name="password_confirmation" placeholder="••••••••••" required><button type="button" class="toggle" data-pw>👁</button></div>
             </div>
+            <div class="field"><label>Votre pays <span class="req">*</span></label>
+              <select name="registration_country" id="registrationCountry" required>
+                <option value="">Sélectionnez votre pays</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pays d'intérêt pour les alertes -->
+        <div class="form-section" id="interestSection">
+          <div class="form-section-title"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg> Pays d'intérêt pour vos alertes</div>
+          <p style="margin:-4px 0 12px;font-size:.88rem;color:var(--muted);">Sélectionnez les zones dont vous souhaitez recevoir les opportunités par e-mail. Vous pouvez en choisir plusieurs.</p>
+          <div class="interest-grid" id="interestGrid">
+            <label class="interest-chip"><input type="checkbox" name="interest" value="BJ"> <span>🇧🇯 Bénin</span></label>
+            <label class="interest-chip"><input type="checkbox" name="interest" value="TG"> <span>🇹🇬 Togo</span></label>
+            <label class="interest-chip"><input type="checkbox" name="interest" value="CI"> <span>🇨🇮 Côte d'Ivoire</span></label>
+            <label class="interest-chip"><input type="checkbox" name="interest" value="SN"> <span>🇸🇳 Sénégal</span></label>
+            <label class="interest-chip"><input type="checkbox" name="interest" value="BF"> <span>🇧🇫 Burkina Faso</span></label>
+            <label class="interest-chip"><input type="checkbox" name="interest" value="WW"> <span>🌍 Marchés Internationaux</span></label>
           </div>
         </div>
 
@@ -247,6 +275,23 @@
       (function(){ var dc = { BJ:'+229', TG:'+228', CI:'+225', SN:'+221', BF:'+226' }[(window.amCode?amCode():'BJ')] || '+229'; var sel = document.querySelector('select.cc[name="cc"]'); if (sel) sel.value = dc; })();
       // Adapte régions/villes/exemples aux réalités du pays courant.
       applyGeo(window.amCode ? amCode() : 'BJ');
+
+      // Liste MONDIALE des pays pour « Votre pays » (registration_country).
+      // Pré-sélectionne le pays détecté (IP / sélecteur) s'il est reconnu.
+      (function () {
+        const sel = document.getElementById('registrationCountry');
+        if (!sel || typeof window.amWorldCountryOptions !== 'function') return;
+        const detected = (window.amCode ? amCode() : '') || '';
+        // 'WW' (globe Monde) n'est pas un vrai pays : on ne présélectionne alors rien.
+        const pre = detected && detected !== 'WW' ? detected : '';
+        sel.insertAdjacentHTML('beforeend', window.amWorldCountryOptions(pre));
+        // Pré-coche les cases d'intérêt : pays détecté si pris en charge,
+        // sinon « Marchés Internationaux » (WW) pour les visiteurs hors des 5 pays.
+        const supported = ['BJ', 'TG', 'CI', 'SN', 'BF'];
+        const want = supported.includes(detected) ? detected : 'WW';
+        const chk = document.querySelector('#interestGrid input[value="' + want + '"]');
+        if (chk) chk.checked = true;
+      })();
       const urlP = new URLSearchParams(location.search).get('profil');
       if (urlP && PROFILE_META[urlP]) currentProfile = urlP;
       applyProfile(currentProfile);
@@ -285,6 +330,21 @@
         if (currentProfile === 'prestataire' && !(f.get('org_name') || '').trim()) {
           msg.style.color = '#ef4444'; msg.textContent = 'Veuillez renseigner le nom de votre organisation.'; return;
         }
+        // Pays d'inscription obligatoire (liste mondiale).
+        const registrationCountry = (f.get('registration_country') || '').toUpperCase();
+        if (!registrationCountry) {
+          msg.style.color = '#ef4444'; msg.textContent = 'Veuillez sélectionner votre pays.'; return;
+        }
+        // Pays d'intérêt pour les alertes (cases cochées : BJ/TG/CI/SN/BF/WW).
+        const interestCountries = Array.from(
+          document.querySelectorAll('#interestGrid input[name="interest"]:checked')
+        ).map((el) => el.value);
+        // primary_country = pays principal des alertes. On privilégie le pays
+        // d'inscription s'il fait partie des 5 pays pris en charge, sinon on
+        // retombe sur l'indicatif téléphonique / pays détecté (comportement existant).
+        const supportedCc = ['BJ', 'TG', 'CI', 'SN', 'BF'];
+        const ccCountry = ({ '+229':'BJ', '+228':'TG', '+225':'CI', '+221':'SN', '+226':'BF' }[f.get('cc')] || (window.amCode ? amCode() : 'BJ'));
+        const primaryCountry = supportedCc.includes(registrationCountry) ? registrationCountry : ccCountry;
         // Mappe 'particulier' sur 'artisan' côté backend (profile existant)
         const backendProfile = currentProfile === 'particulier' ? 'artisan' : 'prestataire';
         const signup = {
