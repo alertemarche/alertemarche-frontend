@@ -308,18 +308,38 @@ const AM_COUNTRIES = [
         ],
     },
 ];
+/* -------- Option spéciale « Monde / World » (globe 🌍) --------
+   Affichée en tête du sélecteur de pays pour les visiteurs hors des 5 pays
+   pris en charge (BJ/TG/CI/SN/BF). Utilise un emoji globe au lieu d'un
+   drapeau image (flagcdn n'a pas de code « xx »). */
+const AM_GLOBAL = {
+    code: 'WW', name: 'Monde / World', cc: 'xx', color: '#1a7f4b',
+    available: true, isGlobal: true,
+};
+window.AM_GLOBAL = AM_GLOBAL;
+/* Liste complète des choix du sélecteur : globe en tête puis les 5 pays. */
+const AM_CHOICES = [AM_GLOBAL, ...AM_COUNTRIES];
+window.AM_CHOICES = AM_CHOICES;
+
 const flagImg = (cc, alt) =>
     `<img class="flag-img" src="https://flagcdn.com/w40/${cc}.png" srcset="https://flagcdn.com/w80/${cc}.png 2x" width="22" height="16" alt="${alt}" loading="lazy">`;
+/* Rendu du drapeau/globe d'un choix : emoji 🌍 pour l'option Monde,
+   image flagcdn pour les pays réels. */
+const amFlag = (c) => c.isGlobal
+    ? `<span class="flag-emoji" aria-hidden="true" style="font-size:18px;line-height:1;display:inline-block;width:22px;text-align:center;">🌍</span>`
+    : flagImg(c.cc, c.name);
 const currentCountry = () => {
-    // 1. Priorité : paramètre URL ?c=XX
+    // 1. Priorité : paramètre URL ?c=XX (accepte WW = Monde)
     const urlParams = new URLSearchParams(window.location.search);
     const urlCountry = urlParams.get('c');
     if (urlCountry) {
+        if (urlCountry.toUpperCase() === 'WW') return AM_GLOBAL;
         const found = AM_COUNTRIES.find((c) => c.code === urlCountry.toUpperCase() && c.available);
         if (found) return found;
     }
-    // 2. Fallback : localStorage
+    // 2. Fallback : localStorage (WW = globe Monde)
     const saved = localStorage.getItem('am_country');
+    if (saved === 'WW') return AM_GLOBAL;
     return AM_COUNTRIES.find((c) => c.code === saved && c.available) || AM_COUNTRIES[0];
 };
 /* Code pays courant (BJ/TG/CI) — utilisé pour filtrer les appels API. */
@@ -344,17 +364,17 @@ window.amByCode = amByCode;
 window.countryBadge = countryBadge;
 function countrySelector() {
     const cur = currentCountry();
-    const opts = AM_COUNTRIES.map((c) => `
+    const opts = AM_CHOICES.map((c) => `
         <button type="button" class="country-opt ${c.code === cur.code ? 'active' : ''} ${c.available ? '' : 'soon'}"
                 data-country="${c.code}" ${c.available ? '' : 'aria-disabled="true"'}>
-          ${flagImg(c.cc, c.name)}
+          ${amFlag(c)}
           <span class="country-opt-name">${c.name}</span>
           ${c.available ? (c.code === cur.code ? `<span class="country-opt-check">${IC.check}</span>` : '') : '<span class="country-opt-soon">Bientôt</span>'}
         </button>`).join('');
     return `
       <div class="country-select" id="countrySelect">
         <button type="button" class="country-badge" id="countryBadge" title="Changer de pays" aria-haspopup="true" aria-expanded="false">
-          ${flagImg(cur.cc, cur.name)}
+          ${amFlag(cur)}
           <span class="country-badge-name">${cur.name}</span>
           <span class="caret">▼</span>
         </button>
@@ -500,6 +520,7 @@ function renderNav() {
           <a href="/index" class="${isActive('/index')}">Accueil</a>
           <a href="/marches-publics" class="${isActive('/marches-publics')}">Marchés publics</a>
           <a href="/marches-prives" class="${isActive('/marches-prives')}">Marchés privés</a>
+          <a href="/international-tenders.html" class="nav-intl ${isActive('/international-tenders.html')}">🌍 International</a>
           <span id="navAuthMobile">${authLinksMobile()}</span>
         </nav>
         <div class="header-actions" id="headerActions">
@@ -524,6 +545,8 @@ function renderNav() {
           .nav-ann-pill__pub:hover, .nav-ann-pill__pub.active { background: #d97706; color: #fff; }
           @media (max-width: 900px) { .nav-ann-pill { display: none; } }
           .nav-auth-mobile--pub { color: #d97706 !important; font-weight: 700 !important; }
+          .main-nav a.nav-intl { color: #1a7f4b; font-weight: 700; }
+          .main-nav a.nav-intl:hover, .main-nav a.nav-intl.active { color: #0f5c35; }
         `;
         document.head.appendChild(s);
     }
@@ -546,7 +569,7 @@ function renderNav() {
             opt.addEventListener('click', (e) => {
                 e.stopPropagation();
                 const code = opt.getAttribute('data-country');
-                const country = AM_COUNTRIES.find((c) => c.code === code);
+                const country = AM_CHOICES.find((c) => c.code === code);
                 if (!country) return;
                 if (!country.available) {
                     // Pays pas encore disponible : message informatif, pas de changement.
@@ -800,7 +823,42 @@ async function amLockedDetailsAction() {
 window.amLockedDetailsAction = amLockedDetailsAction;
 
 /* -------- Init global -------- */
+/* -------- Détection automatique du pays via l'IP du visiteur --------
+   Au 1er chargement (localStorage 'am_country' absent), on interroge
+   l'API gratuite ipapi.co pour géolocaliser le visiteur :
+     • pays dans BJ/TG/CI/SN/BF  → on mémorise ce pays (son drapeau)
+     • tout autre pays           → on mémorise 'WW' (globe Monde)
+     • échec réseau / timeout    → fallback 'WW'
+   La requête est bornée par un timeout (1,5 s) pour ne jamais figer la page.
+   Retourne le code pays retenu. */
+const AM_SUPPORTED = ['BJ', 'TG', 'CI', 'SN', 'BF'];
+async function amDetectCountry() {
+    // Déjà défini → rien à faire.
+    if (localStorage.getItem('am_country')) return localStorage.getItem('am_country');
+    let code = 'WW';
+    try {
+        const ctrl = new AbortController();
+        const to = setTimeout(() => ctrl.abort(), 1500);
+        const res = await fetch('https://ipapi.co/json/', { signal: ctrl.signal });
+        clearTimeout(to);
+        if (res.ok) {
+            const data = await res.json().catch(() => ({}));
+            const cc = (data.country_code || data.country || '').toUpperCase();
+            code = AM_SUPPORTED.includes(cc) ? cc : 'WW';
+        }
+    } catch (_) {
+        code = 'WW'; // timeout / erreur réseau → globe Monde
+    }
+    try { localStorage.setItem('am_country', code); } catch (_) {}
+    return code;
+}
+window.amDetectCountry = amDetectCountry;
+
 document.addEventListener('DOMContentLoaded', async () => {
+    // Détection IP non bloquante au 1er chargement (bornée par un timeout).
+    if (!localStorage.getItem('am_country')) {
+        try { await amDetectCountry(); } catch (_) {}
+    }
     if (!document.body.dataset.noChrome) {
         renderNav();
         renderFreeRibbon(); // ruban « GRATUIT » au-dessus du header

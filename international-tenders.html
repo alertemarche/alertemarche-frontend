@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.png?v=3"><link rel="icon" type="image/x-icon" href="/favicon.ico?v=3"><link rel="apple-touch-icon" sizes="180x180" href="/favicon-180.png?v=3">
+  <title>🌍 International Tenders — AlerteMarché</title>
+  <meta name="description" content="International tenders open to companies worldwide — development banks, UN agencies, telecom regulators and private operators across West Africa and beyond.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=20260922">
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-RRXKSCN05J"></script>
+  <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RRXKSCN05J');gtag('config','AW-11514321686');</script>
+  <style>
+    .intl-head { background:linear-gradient(135deg,#0f5c35,#1a7f4b); color:#fff; }
+    .intl-head .breadcrumb a, .intl-head .breadcrumb { color:#d1fae5; }
+    .intl-head h1 { color:#fff; }
+    .intl-head #pageSubtitle { color:#d1fae5; max-width:640px; }
+    .intl-soon {
+      grid-column:1/-1; text-align:center; padding:48px 24px;
+      background:#f0fdf4; border:1.5px dashed #1a7f4b; border-radius:14px; color:#14532d;
+    }
+    .intl-soon .emoji { font-size:2.4rem; display:block; margin-bottom:10px; }
+    .intl-soon h3 { margin:0 0 6px; color:#14532d; font-size:1.2rem; }
+    .intl-soon p { margin:0; color:#15803d; }
+    .intl-examples-title { margin:28px 0 14px; font-size:1.05rem; color:#0f5c35; font-weight:800; }
+    .intl-card {
+      background:#fff; border:1px solid #e5e7eb; border-radius:14px; padding:18px;
+      box-shadow:0 2px 10px rgba(0,0,0,.04); display:flex; flex-direction:column; gap:10px;
+    }
+    .intl-card .tag-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .intl-tag { font-size:.68rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase;
+      padding:3px 9px; border-radius:20px; background:#ecfdf5; color:#047857; }
+    .intl-tag.sector { background:#eff6ff; color:#1d4ed8; }
+    .intl-tag.type { background:#fef3c7; color:#b45309; }
+    .intl-card h4 { margin:2px 0 0; font-size:1rem; color:#111827; line-height:1.35; }
+    .intl-card .meta { font-size:.85rem; color:#4b5563; display:flex; align-items:center; gap:6px; }
+    .intl-card .sample-badge { align-self:flex-start; font-size:.65rem; font-weight:800;
+      letter-spacing:.06em; text-transform:uppercase; color:#6b7280; background:#f3f4f6;
+      padding:2px 8px; border-radius:12px; }
+    .intl-filters { display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+    .intl-filters .filter-select { min-width:180px; }
+    .intl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px; margin-top:8px; }
+  </style>
+</head>
+<body>
+
+  <!-- Title + breadcrumb (header & footer are injected by js/app.js) -->
+  <section class="page-head intl-head">
+    <div class="container">
+      <div class="breadcrumb"><a href="/index">Home</a><span class="sep">›</span>International Tenders</div>
+      <div class="page-title">
+        <div>
+          <h1>🌍 International Tenders</h1>
+          <p id="pageSubtitle">Tenders open to companies worldwide — development banks, UN agencies, telecom regulators and private operators. Notices are kept in their original language.</p>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="intl-filters">
+        <div class="search-box" style="flex:1;min-width:240px;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="searchInput" placeholder="Search a tender, an organisation, a keyword…">
+        </div>
+        <div class="filter-select"><select id="fCountry">
+          <option value="">Country — All</option>
+          <option value="BJ">Benin</option>
+          <option value="TG">Togo</option>
+          <option value="CI">Côte d'Ivoire</option>
+          <option value="SN">Senegal</option>
+          <option value="BF">Burkina Faso</option>
+          <option value="INTL">International / Multi-country</option>
+        </select></div>
+        <div class="filter-select"><select id="fSector">
+          <option value="">Sector — All</option>
+          <option>Construction &amp; Civil works</option>
+          <option>ICT &amp; Telecom</option>
+          <option>Supplies &amp; Equipment</option>
+          <option>Consulting &amp; Services</option>
+          <option>Energy &amp; Environment</option>
+        </select></div>
+        <div class="filter-select"><select id="fType">
+          <option value="">Type — All</option>
+          <option>Open tender</option>
+          <option>Request for proposals</option>
+          <option>Expression of interest</option>
+          <option>Prequalification</option>
+        </select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container" style="padding-bottom:48px;">
+
+    <!-- Empty state: data collection in progress -->
+    <div class="intl-grid" id="intlGrid">
+      <div class="intl-soon">
+        <span class="emoji">🌍</span>
+        <h3>Coming soon — tenders are being collected</h3>
+        <p>We are currently aggregating international opportunities from development banks, UN agencies and regional bodies. This section will be populated shortly.</p>
+      </div>
+    </div>
+
+    <!-- Static example notices (illustrative) -->
+    <h3 class="intl-examples-title">Sample opportunities</h3>
+    <div class="intl-grid">
+
+      <article class="intl-card">
+        <span class="sample-badge">Example</span>
+        <div class="tag-row">
+          <span class="intl-tag">UEMOA</span>
+          <span class="intl-tag sector">Agribusiness</span>
+          <span class="intl-tag type">Request for proposals</span>
+        </div>
+        <h4>PROMER — Rural micro-enterprise support programme (UEMOA region)</h4>
+        <div class="meta">🏛️ UEMOA Commission</div>
+        <div class="meta">📍 West Africa (multi-country)</div>
+      </article>
+
+      <article class="intl-card">
+        <span class="sample-badge">Example</span>
+        <div class="tag-row">
+          <span class="intl-tag">ARCEP Benin</span>
+          <span class="intl-tag sector">ICT &amp; Telecom</span>
+          <span class="intl-tag type">Open tender</span>
+        </div>
+        <h4>Supply and deployment of a spectrum monitoring system</h4>
+        <div class="meta">🏛️ ARCEP — Telecom Regulatory Authority of Benin</div>
+        <div class="meta">📍 Cotonou, Benin</div>
+      </article>
+
+      <article class="intl-card">
+        <span class="sample-badge">Example</span>
+        <div class="tag-row">
+          <span class="intl-tag">ATC</span>
+          <span class="intl-tag sector">Construction &amp; Civil works</span>
+          <span class="intl-tag type">Prequalification</span>
+        </div>
+        <h4>ATC Mobilité — Civil works and tower installation (Cotonou)</h4>
+        <div class="meta">🏛️ ATC Mobilité (American Tower)</div>
+        <div class="meta">📍 Cotonou, Benin</div>
+      </article>
+
+    </div>
+  </section>
+
+  <script src="js/app.js?v=20261018a"></script>
+</body>
+</html>
