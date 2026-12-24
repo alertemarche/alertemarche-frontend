@@ -438,9 +438,9 @@
         </p>
         <div class="stats-country-filter" id="connPeriod">
           <span class="scf-label">Période :</span>
-          <button class="scf-btn" data-days="7" onclick="loadConnections(7)">7 jours</button>
-          <button class="scf-btn active" data-days="30" onclick="loadConnections(30)">30 jours</button>
-          <button class="scf-btn" data-days="90" onclick="loadConnections(90)">90 jours</button>
+          <button class="scf-btn" data-days="7" onclick="loadDevices(7)">7 jours</button>
+          <button class="scf-btn active" data-days="30" onclick="loadDevices(30)">30 jours</button>
+          <button class="scf-btn" data-days="90" onclick="loadDevices(90)">90 jours</button>
         </div>
         <div id="connCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px;"></div>
         <div id="connLegend" style="display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:#475569;margin-bottom:8px;"></div>
@@ -488,7 +488,7 @@
         </div>
       </div>
       <div class="acard" style="padding:0;">
-        <h3 style="padding:16px 16px 0;margin:0;">Détail des appareils <span style="font-weight:400;color:#94a3b8;font-size:.8rem;">(30 derniers jours, 200 plus récents)</span></h3>
+        <h3 style="padding:16px 16px 0;margin:0;">Détail des appareils <span id="devListPeriodLabel" style="font-weight:400;color:#94a3b8;font-size:.8rem;">(30 derniers jours, 200 plus récents)</span></h3>
         <div style="overflow-x:auto;">
           <table class="data-table">
             <thead>
@@ -1283,6 +1283,22 @@
   const flagImg = cc => `<img class="flag-img" src="https://flagcdn.com/w20/${cc.toLowerCase()}.png" srcset="https://flagcdn.com/w40/${cc.toLowerCase()}.png 2x" width="18" height="12" alt="">`;
   // À utiliser dans du HTML ; COUNTRIES reste pour le texte simple (infobulles, listes déroulantes).
   const COUNTRY_HTML = Object.fromEntries(Object.entries(COUNTRIES).map(([cc, label]) => [cc, flagImg(cc) + ' ' + label.slice(label.indexOf(' ') + 1)]));
+  // Nom du pays (français) pour un code ISO : noms courts pour les 5 pays, sinon via Intl.
+  function countryName(cc) {
+    if (!cc) return '';
+    const base = COUNTRIES[cc];
+    if (base) return base.slice(base.indexOf(' ') + 1);
+    try { return new Intl.DisplayNames(['fr'], { type: 'region' }).of(cc) || cc; } catch (e) { return cc; }
+  }
+  // Petit drapeau (image) à placer devant un nom. Code ISO valide → vrai drapeau ; inconnu → globe.
+  function deviceFlag(cc) {
+    cc = (cc || '').toUpperCase();
+    if (/^[A-Z]{2}$/.test(cc)) {
+      const nm = countryName(cc), lc = cc.toLowerCase();
+      return `<img class="flag-img" src="https://flagcdn.com/w20/${lc}.png" srcset="https://flagcdn.com/w40/${lc}.png 2x" width="18" height="12" alt="${esc(nm)}" title="${esc(nm)}">`;
+    }
+    return `<span title="Pays inconnu" aria-label="Pays inconnu">🌍</span>`;
+  }
   const PLANS = { mensuel: 'Mensuel', trimestriel: 'Trimestriel', semestriel: 'Semestriel', annuel: 'Annuel' };
   const SUB_STATUS = {
     active:    { label: 'Actif',      cls: 'chip-green' },
@@ -1517,6 +1533,10 @@
     const wanted = connDays;
     document.querySelectorAll('#connPeriod .scf-btn').forEach(b => b.classList.toggle('active', +b.dataset.days === wanted));
     const body = document.getElementById('connRows');
+    // Indicateur de chargement : on efface les anciens chiffres pendant l'attente.
+    document.getElementById('connCards').innerHTML = '<p class="loading" style="grid-column:1/-1;color:#64748b;margin:0;">Chargement…</p>';
+    document.getElementById('connLegend').innerHTML = '';
+    body.innerHTML = '<tr><td class="loading" style="padding:16px;">Chargement…</td></tr>';
     try {
       const d = await adminApi('/admin/daily-connections?days=' + wanted);
       if (wanted !== connDays) return; // une autre période a été choisie entre-temps
@@ -1567,11 +1587,20 @@
     }
   }
 
-  async function loadDevices() {
-    loadConnections();
+  let devSeq = 0; // garde-fou contre les clics rapides : seule la dernière requête s'affiche.
+
+  async function loadDevices(days) {
+    connDays = days || connDays;
+    // Le graphique par jour et la liste « Détail des appareils » suivent la même période.
+    loadConnections(connDays);
+    const seq = ++devSeq;
     const tbody = document.getElementById('devList');
+    const label = document.getElementById('devListPeriodLabel');
+    if (label) label.textContent = '(' + connDays + ' derniers jours, 200 plus récents)';
+    tbody.innerHTML = '<tr><td colspan="5" class="loading" style="text-align:center;padding:20px;">Chargement…</td></tr>';
     try {
-      const d = await adminApi('/admin/device-stats');
+      const d = await adminApi('/admin/device-stats?days=' + connDays);
+      if (seq !== devSeq) return; // une période plus récente a été demandée : on ignore
       const fill = (prefix, b) => {
         b = b || {};
         document.getElementById(prefix + 'Total').textContent = fmtN(b.total);
@@ -1579,6 +1608,7 @@
         document.getElementById(prefix + 'Mobile').textContent = fmtN(b.mobile);
         document.getElementById(prefix + 'Tablet').textContent = fmtN(b.tablet);
       };
+      // Les blocs « maintenant / aujourd'hui / 7 jours » gardent leur durée fixe (indépendants de la période).
       fill('devNow', d.now);
       fill('devToday', d.today);
       fill('devWeek', d.week);
@@ -1586,14 +1616,15 @@
       const list = d.list || [];
       tbody.innerHTML = list.length
         ? list.map(r => `<tr>
-            <td>${esc(r.organization || 'Inconnu')}</td>
+            <td>${deviceFlag(r.country)} ${esc(r.organization || 'Inconnu')}</td>
             <td>${DEVICE_LABELS[r.device_type] || esc(r.device_type || '—')}</td>
             <td>${esc(r.browser || '—')}</td>
             <td>${esc(r.platform || '—')}</td>
             <td>${fmtDT(r.last_seen_at)}</td>
           </tr>`).join('')
-        : '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">Aucun appareil connecté récemment.</td></tr>';
+        : '<tr><td colspan="5" style="text-align:center;color:#94a3b8;padding:20px;">Aucun appareil connecté sur cette période.</td></tr>';
     } catch(e) {
+      if (seq !== devSeq) return;
       console.error(e);
       tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#dc2626;padding:20px;">Erreur de chargement.</td></tr>';
     }
