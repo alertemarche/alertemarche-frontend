@@ -429,6 +429,30 @@
           <button class="btn-a btn-ghost" onclick="printPanel('devices')">🖨️ Imprimer / PDF</button>
         </div>
       </div>
+      <div class="acard" style="margin:0 0 22px;">
+        <h3 style="margin-top:0;">🌍 Utilisateurs connectés par jour et par pays</h3>
+        <p style="color:#64748b;font-size:.85rem;margin:0 0 14px;">
+          Chaque personne est comptée une seule fois par jour, dans le pays de son compte.
+          Les visiteurs sans compte et les administrateurs ne sont pas comptés.
+        </p>
+        <div class="stats-country-filter" id="connPeriod">
+          <span class="scf-label">Période :</span>
+          <button class="scf-btn" data-days="7" onclick="loadConnections(7)">7 jours</button>
+          <button class="scf-btn active" data-days="30" onclick="loadConnections(30)">30 jours</button>
+          <button class="scf-btn" data-days="90" onclick="loadConnections(90)">90 jours</button>
+        </div>
+        <div id="connCards" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px;"></div>
+        <div id="connLegend" style="display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:#475569;margin-bottom:8px;"></div>
+        <div id="connChart" style="display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:1px solid #cbd5e1;"></div>
+        <div id="connAxis" style="display:flex;justify-content:space-between;font-size:.75rem;color:#64748b;margin:4px 0 14px;"></div>
+        <p id="connNote" style="display:none;background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:10px 12px;font-size:.85rem;margin:0 0 14px;"></p>
+        <div style="overflow:auto;max-height:420px;">
+          <table class="data-table">
+            <thead><tr id="connHead"></tr></thead>
+            <tbody id="connRows"><tr><td class="loading">Chargement...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
       <p style="color:#64748b;font-size:.9rem;margin:0 0 18px;">
         Suivi des appareils des commerces connectés à leur espace. Un même commerce peut apparaître
         plusieurs fois s'il se connecte depuis plusieurs appareils (ordinateur, téléphone, tablette).
@@ -1480,7 +1504,65 @@
   /* ====================== APPAREILS CONNECTÉS ====================== */
   const DEVICE_LABELS = { desktop: '💻 Ordinateur', mobile: '📱 Téléphone', tablet: '📲 Tablette' };
 
+  const CONN_COLORS = { BJ: '#16a34a', TG: '#eab308', CI: '#f97316', SN: '#0ea5e9', BF: '#dc2626', XX: '#64748b' };
+  let connDays = 30;
+
+  async function loadConnections(days) {
+    connDays = days || connDays;
+    const wanted = connDays;
+    document.querySelectorAll('#connPeriod .scf-btn').forEach(b => b.classList.toggle('active', +b.dataset.days === wanted));
+    const body = document.getElementById('connRows');
+    try {
+      const d = await adminApi('/admin/daily-connections?days=' + wanted);
+      if (wanted !== connDays) return; // une autre période a été choisie entre-temps
+      const name = c => COUNTRIES[c] || '🌍 Autres pays';
+      const day = v => v.split('-').reverse().join('/');
+      const short = v => day(v).slice(0, 5);
+      // « Autres pays » n'apparaît que s'il contient quelqu'un.
+      const list = d.countries.filter(c => c.code !== 'XX' || c.active || c.registered);
+      const card = (label, active, registered, color) => `<div style="border:1px solid #e2e8f0;border-top:4px solid ${color};border-radius:10px;padding:12px;">
+          <div style="font-size:.85rem;font-weight:600;color:#334155;">${label}</div>
+          <div style="font-size:1.7rem;font-weight:800;color:#0f172a;">${fmtN(active)}</div>
+          <div style="font-size:.78rem;color:#64748b;">connectés sur ${fmtN(registered)} inscrits${registered ? ' (' + Math.round(active * 100 / registered) + ' %)' : ''}</div>
+        </div>`;
+      document.getElementById('connCards').innerHTML =
+        card('Tous les pays', d.active_total, d.registered_total, '#0f1f14') +
+        list.map(c => card(name(c.code), c.active, c.registered, CONN_COLORS[c.code])).join('');
+      document.getElementById('connLegend').innerHTML = list.map(c =>
+        `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${CONN_COLORS[c.code]};margin-right:4px;"></span>${name(c.code)}</span>`).join('');
+
+      const max = Math.max(1, ...d.rows.map(r => r.total));
+      document.getElementById('connChart').innerHTML = d.rows.map(r => {
+        const parts = list.filter(c => r.countries[c.code]);
+        const tip = day(r.day) + ' : ' + fmtN(r.total) + ' connecté(s)' + parts.map(c => '\n' + name(c.code) + ' : ' + r.countries[c.code]).join('');
+        return `<div title="${esc(tip)}" style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;">
+          ${wanted <= 30 && r.total ? `<div style="text-align:center;font-size:.7rem;color:#475569;">${r.total}</div>` : ''}
+          ${parts.map(c => `<div style="flex:none;height:${r.countries[c.code] * 85 / max}%;background:${CONN_COLORS[c.code]};"></div>`).join('')}
+        </div>`;
+      }).join('');
+      document.getElementById('connAxis').innerHTML =
+        [d.rows[0], d.rows[Math.floor(d.rows.length / 2)], d.rows[d.rows.length - 1]].map(r => `<span>${short(r.day)}</span>`).join('');
+
+      const note = document.getElementById('connNote');
+      const partial = d.complete_from && d.rows[0].day < d.complete_from;
+      note.style.display = partial ? 'block' : 'none';
+      if (partial) note.textContent = 'Le comptage complet commence le ' + day(d.complete_from)
+        + '. Avant cette date (jours marqués *), les chiffres sont un minimum : certaines connexions n\'avaient pas été enregistrées. Une hausse à partir de cette date peut donc venir du meilleur comptage.';
+
+      document.getElementById('connHead').innerHTML = '<th>Jour</th><th>Total</th>' + list.map(c => `<th>${name(c.code)}</th>`).join('');
+      body.innerHTML = d.rows.slice().reverse().map(r => `<tr>
+          <td>${day(r.day)}${d.complete_from && r.day < d.complete_from ? ' *' : ''}${r.day === d.today ? ' (en cours)' : ''}</td>
+          <td><strong>${fmtN(r.total)}</strong></td>
+          ${list.map(c => `<td${r.countries[c.code] ? '' : ' style="color:#cbd5e1;"'}>${fmtN(r.countries[c.code])}</td>`).join('')}
+        </tr>`).join('');
+    } catch(e) {
+      console.error(e);
+      if (wanted === connDays) body.innerHTML = '<tr><td style="text-align:center;color:#dc2626;padding:20px;">Erreur de chargement.</td></tr>';
+    }
+  }
+
   async function loadDevices() {
+    loadConnections();
     const tbody = document.getElementById('devList');
     try {
       const d = await adminApi('/admin/device-stats');
