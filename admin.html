@@ -283,6 +283,7 @@
       .cal-metrics{font-size:.62rem;}
       .cal-dow-cell{font-size:.6rem;}
     }
+    .flag-img{display:inline-block;width:18px;height:12px;vertical-align:-1px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12);}
   </style>
 </head>
 <body data-no-chrome="1">
@@ -360,11 +361,11 @@
       <div class="stats-country-filter" id="statsCountryFilter">
         <span class="scf-label">Filtrer par pays :</span>
         <button type="button" class="scf-btn active" data-cc="" onclick="setStatsCountry('')">Tous</button>
-        <button type="button" class="scf-btn" data-cc="BJ" onclick="setStatsCountry('BJ')">🇧🇯 Bénin</button>
-        <button type="button" class="scf-btn" data-cc="TG" onclick="setStatsCountry('TG')">🇹🇬 Togo</button>
-        <button type="button" class="scf-btn" data-cc="CI" onclick="setStatsCountry('CI')">🇨🇮 Côte d'Ivoire</button>
-        <button type="button" class="scf-btn" data-cc="SN" onclick="setStatsCountry('SN')">🇸🇳 Sénégal</button>
-        <button type="button" class="scf-btn" data-cc="BF" onclick="setStatsCountry('BF')">🇧🇫 Burkina Faso</button>
+        <button type="button" class="scf-btn" data-cc="BJ" onclick="setStatsCountry('BJ')"><img class="flag-img" src="https://flagcdn.com/w20/bj.png" srcset="https://flagcdn.com/w40/bj.png 2x" width="18" height="12" alt=""> Bénin</button>
+        <button type="button" class="scf-btn" data-cc="TG" onclick="setStatsCountry('TG')"><img class="flag-img" src="https://flagcdn.com/w20/tg.png" srcset="https://flagcdn.com/w40/tg.png 2x" width="18" height="12" alt=""> Togo</button>
+        <button type="button" class="scf-btn" data-cc="CI" onclick="setStatsCountry('CI')"><img class="flag-img" src="https://flagcdn.com/w20/ci.png" srcset="https://flagcdn.com/w40/ci.png 2x" width="18" height="12" alt=""> Côte d'Ivoire</button>
+        <button type="button" class="scf-btn" data-cc="SN" onclick="setStatsCountry('SN')"><img class="flag-img" src="https://flagcdn.com/w20/sn.png" srcset="https://flagcdn.com/w40/sn.png 2x" width="18" height="12" alt=""> Sénégal</button>
+        <button type="button" class="scf-btn" data-cc="BF" onclick="setStatsCountry('BF')"><img class="flag-img" src="https://flagcdn.com/w20/bf.png" srcset="https://flagcdn.com/w40/bf.png 2x" width="18" height="12" alt=""> Burkina Faso</button>
       </div>
       <div class="kpi-grid" id="statsKpi">
         <div class="kpi-card"><div class="kv" id="kUsers">—</div><div class="kl">👥 Utilisateurs inscrits</div></div>
@@ -396,11 +397,11 @@
       <div class="stats-country-filter">
         <span class="scf-label">Filtrer par pays :</span>
         <button type="button" class="scf-btn active" data-calcc="" onclick="setCalCountry('')">Tous</button>
-        <button type="button" class="scf-btn" data-calcc="BJ" onclick="setCalCountry('BJ')">🇧🇯 Bénin</button>
-        <button type="button" class="scf-btn" data-calcc="TG" onclick="setCalCountry('TG')">🇹🇬 Togo</button>
-        <button type="button" class="scf-btn" data-calcc="CI" onclick="setCalCountry('CI')">🇨🇮 Côte d'Ivoire</button>
-        <button type="button" class="scf-btn" data-calcc="SN" onclick="setCalCountry('SN')">🇸🇳 Sénégal</button>
-        <button type="button" class="scf-btn" data-calcc="BF" onclick="setCalCountry('BF')">🇧🇫 Burkina Faso</button>
+        <button type="button" class="scf-btn" data-calcc="BJ" onclick="setCalCountry('BJ')"><img class="flag-img" src="https://flagcdn.com/w20/bj.png" srcset="https://flagcdn.com/w40/bj.png 2x" width="18" height="12" alt=""> Bénin</button>
+        <button type="button" class="scf-btn" data-calcc="TG" onclick="setCalCountry('TG')"><img class="flag-img" src="https://flagcdn.com/w20/tg.png" srcset="https://flagcdn.com/w40/tg.png 2x" width="18" height="12" alt=""> Togo</button>
+        <button type="button" class="scf-btn" data-calcc="CI" onclick="setCalCountry('CI')"><img class="flag-img" src="https://flagcdn.com/w20/ci.png" srcset="https://flagcdn.com/w40/ci.png 2x" width="18" height="12" alt=""> Côte d'Ivoire</button>
+        <button type="button" class="scf-btn" data-calcc="SN" onclick="setCalCountry('SN')"><img class="flag-img" src="https://flagcdn.com/w20/sn.png" srcset="https://flagcdn.com/w40/sn.png 2x" width="18" height="12" alt=""> Sénégal</button>
+        <button type="button" class="scf-btn" data-calcc="BF" onclick="setCalCountry('BF')"><img class="flag-img" src="https://flagcdn.com/w20/bf.png" srcset="https://flagcdn.com/w40/bf.png 2x" width="18" height="12" alt=""> Burkina Faso</button>
       </div>
       <div class="cal-toolbar" style="display:flex;align-items:center;gap:14px;margin:16px 0;flex-wrap:wrap;">
         <button class="btn-a btn-ghost" onclick="calShiftMonth(-1)">‹ Mois précédent</button>
@@ -752,11 +753,11 @@
           <label>Pays</label>
           <div class="nl-country-btns" id="nlCountryBtns">
             <button type="button" class="nl-cc-btn active" data-cc="ALL" onclick="nlSetCountry('ALL')">🌍 Tous</button>
-            <button type="button" class="nl-cc-btn" data-cc="BJ" onclick="nlSetCountry('BJ')">🇧🇯 Bénin</button>
-            <button type="button" class="nl-cc-btn" data-cc="TG" onclick="nlSetCountry('TG')">🇹🇬 Togo</button>
-            <button type="button" class="nl-cc-btn" data-cc="CI" onclick="nlSetCountry('CI')">🇨🇮 Côte d'Ivoire</button>
-            <button type="button" class="nl-cc-btn" data-cc="SN" onclick="nlSetCountry('SN')">🇸🇳 Sénégal</button>
-            <button type="button" class="nl-cc-btn" data-cc="BF" onclick="nlSetCountry('BF')">🇧🇫 Burkina Faso</button>
+            <button type="button" class="nl-cc-btn" data-cc="BJ" onclick="nlSetCountry('BJ')"><img class="flag-img" src="https://flagcdn.com/w20/bj.png" srcset="https://flagcdn.com/w40/bj.png 2x" width="18" height="12" alt=""> Bénin</button>
+            <button type="button" class="nl-cc-btn" data-cc="TG" onclick="nlSetCountry('TG')"><img class="flag-img" src="https://flagcdn.com/w20/tg.png" srcset="https://flagcdn.com/w40/tg.png 2x" width="18" height="12" alt=""> Togo</button>
+            <button type="button" class="nl-cc-btn" data-cc="CI" onclick="nlSetCountry('CI')"><img class="flag-img" src="https://flagcdn.com/w20/ci.png" srcset="https://flagcdn.com/w40/ci.png 2x" width="18" height="12" alt=""> Côte d'Ivoire</button>
+            <button type="button" class="nl-cc-btn" data-cc="SN" onclick="nlSetCountry('SN')"><img class="flag-img" src="https://flagcdn.com/w20/sn.png" srcset="https://flagcdn.com/w40/sn.png 2x" width="18" height="12" alt=""> Sénégal</button>
+            <button type="button" class="nl-cc-btn" data-cc="BF" onclick="nlSetCountry('BF')"><img class="flag-img" src="https://flagcdn.com/w20/bf.png" srcset="https://flagcdn.com/w40/bf.png 2x" width="18" height="12" alt=""> Burkina Faso</button>
           </div>
         </div>
 
@@ -1278,6 +1279,10 @@
     artisan:      'Artisan',
   };
   const COUNTRIES = { BJ: '🇧🇯 Bénin', TG: '🇹🇬 Togo', CI: "🇨🇮 Côte d'Ivoire", SN: '🇸🇳 Sénégal', BF: '🇧🇫 Burkina Faso' };
+  // Drapeaux en images : Windows affiche les emojis drapeaux sous forme de lettres (« BJ »).
+  const flagImg = cc => `<img class="flag-img" src="https://flagcdn.com/w20/${cc.toLowerCase()}.png" srcset="https://flagcdn.com/w40/${cc.toLowerCase()}.png 2x" width="18" height="12" alt="">`;
+  // À utiliser dans du HTML ; COUNTRIES reste pour le texte simple (infobulles, listes déroulantes).
+  const COUNTRY_HTML = Object.fromEntries(Object.entries(COUNTRIES).map(([cc, label]) => [cc, flagImg(cc) + ' ' + label.slice(label.indexOf(' ') + 1)]));
   const PLANS = { mensuel: 'Mensuel', trimestriel: 'Trimestriel', semestriel: 'Semestriel', annuel: 'Annuel' };
   const SUB_STATUS = {
     active:    { label: 'Actif',      cls: 'chip-green' },
@@ -1515,7 +1520,8 @@
     try {
       const d = await adminApi('/admin/daily-connections?days=' + wanted);
       if (wanted !== connDays) return; // une autre période a été choisie entre-temps
-      const name = c => COUNTRIES[c] || '🌍 Autres pays';
+      const name = c => COUNTRIES[c] || '🌍 Autres pays';           // texte simple
+      const nameHtml = c => COUNTRY_HTML[c] || '🌍 Autres pays';
       const day = v => v.split('-').reverse().join('/');
       const short = v => day(v).slice(0, 5);
       // « Autres pays » n'apparaît que s'il contient quelqu'un.
@@ -1527,9 +1533,9 @@
         </div>`;
       document.getElementById('connCards').innerHTML =
         card('Tous les pays', d.active_total, d.registered_total, '#0f1f14') +
-        list.map(c => card(name(c.code), c.active, c.registered, CONN_COLORS[c.code])).join('');
+        list.map(c => card(nameHtml(c.code), c.active, c.registered, CONN_COLORS[c.code])).join('');
       document.getElementById('connLegend').innerHTML = list.map(c =>
-        `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${CONN_COLORS[c.code]};margin-right:4px;"></span>${name(c.code)}</span>`).join('');
+        `<span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${CONN_COLORS[c.code]};margin-right:4px;"></span>${nameHtml(c.code)}</span>`).join('');
 
       const max = Math.max(1, ...d.rows.map(r => r.total));
       document.getElementById('connChart').innerHTML = d.rows.map(r => {
@@ -1549,7 +1555,7 @@
       if (partial) note.textContent = 'Le comptage complet commence le ' + day(d.complete_from)
         + '. Avant cette date (jours marqués *), les chiffres sont un minimum : certaines connexions n\'avaient pas été enregistrées. Une hausse à partir de cette date peut donc venir du meilleur comptage.';
 
-      document.getElementById('connHead').innerHTML = '<th>Jour</th><th>Total</th>' + list.map(c => `<th>${name(c.code)}</th>`).join('');
+      document.getElementById('connHead').innerHTML = '<th>Jour</th><th>Total</th>' + list.map(c => `<th style="white-space:nowrap;">${nameHtml(c.code)}</th>`).join('');
       body.innerHTML = d.rows.slice().reverse().map(r => `<tr>
           <td>${day(r.day)}${d.complete_from && r.day < d.complete_from ? ' *' : ''}${r.day === d.today ? ' (en cours)' : ''}</td>
           <td><strong>${fmtN(r.total)}</strong></td>
@@ -1606,7 +1612,7 @@
       ? Object.entries(byC).map(([k,v]) => {
           const hl = (statsCountry && k === statsCountry) ? ' country-row-active' : '';
           return `<div class="country-stat-row${hl}" style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
-              <div style="min-width:120px;font-size:.85rem;">${COUNTRIES[k]||k}</div>
+              <div style="min-width:120px;font-size:.85rem;">${COUNTRY_HTML[k]||k}</div>
               <div style="font-weight:700;">${fmtN(v)}</div></div>`;
         }).join('')
       : '<p style="color:#94a3b8;font-size:.85rem;">Aucune donnée.</p>';
@@ -1721,7 +1727,7 @@
   }
 
   /* ====================== RÉSUMÉ PAR PAYS ====================== */
-  const COUNTRY_FLAGS_P = { BJ:'🇧🇯', TG:'🇹🇬', CI:'🇨🇮', SN:'🇸🇳', BF:'🇧🇫' };
+  const COUNTRY_FLAGS_P = Object.fromEntries(Object.keys(COUNTRIES).map(cc => [cc, flagImg(cc)]));
   const COUNTRY_NAMES_P = { BJ:'Bénin', TG:'Togo', CI:"Côte d'Ivoire", SN:'Sénégal', BF:'Burkina Faso' };
 
   function renderCountrySummary(allUsers) {
@@ -1946,7 +1952,7 @@
           </td>
           <td>${u.email||''}${u.phone?'<br><small style="color:#64748b;">'+u.phone+'</small>':''}</td>
           <td><small>${PROFILES[u.profile_type]||u.profile_type||'—'}</small></td>
-          <td>${COUNTRIES[u.primary_country]||u.primary_country||'—'}</td>
+          <td>${COUNTRY_HTML[u.primary_country]||u.primary_country||'—'}</td>
           <td>${chip(u.subscription_status)}${u.subscription_amount?'<br><small style="color:#64748b;">'+fmt(u.subscription_amount)+'</small>':''}</td>
           <td style="text-align:center;">${fmtN(u.alerts_count||0)}</td>
           <td>${fmtD(u.created_at)}</td>
@@ -2010,7 +2016,7 @@
             <div><strong>Email :</strong> ${user.email||'—'}</div>
             <div><strong>Téléphone :</strong> ${user.phone||'—'}</div>
             <div><strong>Profil :</strong> ${PROFILES[user.profile_type]||user.profile_type||'—'}</div>
-            <div><strong>Pays :</strong> ${COUNTRIES[user.primary_country]||user.primary_country||'—'}</div>
+            <div><strong>Pays :</strong> ${COUNTRY_HTML[user.primary_country]||user.primary_country||'—'}</div>
             <div><strong>Admin :</strong> ${user.is_admin ? 'Oui ✅' : 'Non'}</div>
             <div><strong>Suspendu :</strong> ${user.is_suspended ? 'Oui 🔒' : 'Non'}</div>
             <div><strong>Inscription :</strong> ${fmtD(user.created_at)}</div>
@@ -2428,7 +2434,7 @@
             const h = healthInfo[r.health] || healthInfo.stale;
             return `<div class="scraper-card" style="border-left:4px solid ${h.border};">
               <div class="scraper-card-top">
-                <h3>${(COUNTRIES[r.country]||r.country||'—')} ${r.source_name||''}</h3>
+                <h3>${(COUNTRY_HTML[r.country]||r.country||'—')} ${r.source_name||''}</h3>
                 <span class="chip ${r.health==='ok'?'chip-green':r.health==='down'?'chip-red':'chip-orange'}">${h.dot} ${h.lbl}</span>
               </div>
               <div class="scraper-stats">
@@ -2446,7 +2452,7 @@
             <th>Date</th><th>Pays</th><th>Source</th><th>Statut</th><th>Collectés</th><th>Nouveaux</th></tr></thead>
             <tbody>${rls.map(l=>`<tr>
               <td>${fmtDT(l.ran_at)}</td>
-              <td>${COUNTRIES[l.country]||l.country||'—'}</td>
+              <td>${COUNTRY_HTML[l.country]||l.country||'—'}</td>
               <td>${l.source_name||'—'}</td>
               <td><span style="color:${l.status==='success'?'#16a34a':'#dc2626'};font-weight:600;">${l.status==='success'?'✓':'✕'} ${l.status==='success'?'Succès':'Échec'}</span></td>
               <td>${l.items_collected??'—'}</td>
@@ -2627,7 +2633,7 @@
   function nlTargetLabel(n) {
     if (n.target_type === 'all') return '🌍 Tous';
     if (n.target_type === 'by_sector') return '📂 ' + (n.target_sector || 'Secteur');
-    if (n.target_type === 'by_country') return '🗺️ ' + (COUNTRIES[n.target_country] || n.target_country || 'Pays');
+    if (n.target_type === 'by_country') return '🗺️ ' + (COUNTRY_HTML[n.target_country] || n.target_country || 'Pays');
     return '—';
   }
 
@@ -2816,7 +2822,7 @@
           ${u.organization && u.name ? `<small>${u.name}</small>` : ''}
         </td>
         <td>${u.email || ''}${u.phone ? `<br><small style="color:#64748b;">${u.phone}</small>` : ''}</td>
-        <td>${COUNTRIES[u.primary_country] || u.primary_country || '—'}</td>
+        <td>${COUNTRY_HTML[u.primary_country] || u.primary_country || '—'}</td>
         <td>
           ${chip(u.subscription_status)}
           ${u.subscription_status === 'active' ? '<br><small style="color:#059669;font-size:.78rem;">✅ Déjà actif</small>' : ''}
@@ -2841,7 +2847,7 @@
       <strong style="font-size:.95rem;">🏢 ${u.organization || u.name || '—'}</strong>
       ${u.organization && u.name ? `<br><span style="color:#64748b;">${u.name}</span>` : ''}
       <br><span style="color:#374151;">📧 ${u.email || '—'} &nbsp;|&nbsp; 📱 ${u.phone || '—'}</span>
-      <br><span style="color:#374151;">${COUNTRIES[u.primary_country] || u.primary_country || ''}</span>
+      <br><span style="color:#374151;">${COUNTRY_HTML[u.primary_country] || u.primary_country || ''}</span>
       &nbsp;|&nbsp; Statut actuel : ${chip(u.subscription_status)}`;
 
     const today = new Date().toLocaleDateString('fr-FR');
@@ -3102,7 +3108,7 @@
         <tbody>${MT_CACHE.map(t => `<tr>
           <td style="max-width:320px;"><b>${esc(t.title || '—')}</b> <span class="badge-manual">Manuel</span></td>
           <td>${esc(t.institution || '—')}</td>
-          <td>${COUNTRIES[t.country] || t.country || '—'}</td>
+          <td>${COUNTRY_HTML[t.country] || t.country || '—'}</td>
           <td>${t.market_type ? (MT_CAT_LABEL[t.market_type] || esc(t.market_type)) : '—'}</td>
           <td style="white-space:nowrap;">${fmtD(t.deadline)}</td>
           <td style="white-space:nowrap;">${t.estimated_amount ? esc(String(t.estimated_amount)) : '—'}</td>
